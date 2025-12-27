@@ -15,6 +15,7 @@ export function AuthProvider({ children }) {
       if (currentUser) {
         const snap = await getDoc(doc(db, "users", currentUser.uid));
         setUser(currentUser);
+        console.log(snap)
         setRole(snap.data().role);
       } else {
         setUser(null);

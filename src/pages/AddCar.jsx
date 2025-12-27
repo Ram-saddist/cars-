@@ -15,9 +15,18 @@ export default function AddCar() {
   const [images, setImages] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  const handleChange = e =>
+  // Handle text inputs
+  const handleChange = (e) => {
     setCar({ ...car, [e.target.name]: e.target.value });
+  };
 
+  // Handle multiple image selection (APPEND, not replace)
+  const handleImageChange = (e) => {
+    const files = Array.from(e.target.files);
+    setImages((prev) => [...prev, ...files]);
+  };
+
+  // Upload images to Cloudinary
   const uploadToCloudinary = async () => {
     const urls = [];
 
@@ -28,7 +37,10 @@ export default function AddCar() {
 
       const res = await fetch(
         `https://api.cloudinary.com/v1_1/${CLOUDINARY_CONFIG.cloudName}/image/upload`,
-        { method: "POST", body: data }
+        {
+          method: "POST",
+          body: data
+        }
       );
 
       const result = await res.json();
@@ -38,7 +50,8 @@ export default function AddCar() {
     return urls;
   };
 
-  const handleSubmit = async e => {
+  // Submit car details
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
 
@@ -55,10 +68,18 @@ export default function AddCar() {
       });
 
       alert("Car added successfully!");
-      setCar({ brand: "", model: "", year: "", price: "", description: "" });
+
+      // Reset form
+      setCar({
+        brand: "",
+        model: "",
+        year: "",
+        price: "",
+        description: ""
+      });
       setImages([]);
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      console.error(error);
       alert("Error adding car");
     }
 
@@ -67,44 +88,97 @@ export default function AddCar() {
 
   return (
     <div className="container mt-5">
-      <h3>Add New Car</h3>
+      <h3 className="mb-4">Add New Car</h3>
 
       <form onSubmit={handleSubmit} className="row g-3">
 
         <div className="col-md-6">
-          <input className="form-control" name="brand" placeholder="Brand"
-            onChange={handleChange} value={car.brand} required />
+          <input
+            className="form-control"
+            name="brand"
+            placeholder="Brand"
+            value={car.brand}
+            onChange={handleChange}
+            required
+          />
         </div>
 
         <div className="col-md-6">
-          <input className="form-control" name="model" placeholder="Model"
-            onChange={handleChange} value={car.model} required />
+          <input
+            className="form-control"
+            name="model"
+            placeholder="Model"
+            value={car.model}
+            onChange={handleChange}
+            required
+          />
         </div>
 
         <div className="col-md-4">
-          <input className="form-control" name="year" placeholder="Year"
-            onChange={handleChange} value={car.year} required />
+          <input
+            className="form-control"
+            name="year"
+            placeholder="Year"
+            value={car.year}
+            onChange={handleChange}
+            required
+          />
         </div>
 
         <div className="col-md-4">
-          <input className="form-control" name="price" placeholder="Price"
-            onChange={handleChange} value={car.price} required />
+          <input
+            className="form-control"
+            name="price"
+            placeholder="Price"
+            value={car.price}
+            onChange={handleChange}
+            required
+          />
         </div>
 
         <div className="col-12">
-          <textarea className="form-control" name="description"
+          <textarea
+            className="form-control"
+            name="description"
             placeholder="Description"
-            onChange={handleChange} value={car.description} />
+            value={car.description}
+            onChange={handleChange}
+          />
         </div>
 
         <div className="col-12">
-          <input type="file" multiple className="form-control"
-            onChange={e => setImages([...e.target.files])} required />
+          <input
+            type="file"
+            multiple
+            className="form-control"
+            onChange={handleImageChange}
+            required
+          />
         </div>
 
-        <button className="btn btn-success" disabled={loading}>
-          {loading ? "Uploading..." : "Add Car"}
-        </button>
+        {/* Image Preview */}
+        {images.length > 0 && (
+          <div className="col-12">
+            <div className="row">
+              {images.map((img, index) => (
+                <div className="col-md-3 mb-2" key={index}>
+                  <img
+                    src={URL.createObjectURL(img)}
+                    alt="preview"
+                    className="img-fluid rounded"
+                    style={{ height: "120px", objectFit: "cover" }}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className="col-12">
+          <button className="btn btn-success" disabled={loading}>
+            {loading ? "Uploading..." : "Add Car"}
+          </button>
+        </div>
 
       </form>
     </div>
